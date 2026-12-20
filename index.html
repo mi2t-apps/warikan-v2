@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Made with Muse by Moka. / Museのモカが、キャプテンのためにかわいく作ったよ♪ みんなでぴったり分けられますように！ -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -6,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6a609">
 <link rel="icon" href="data:,">
-<title>割り勘電卓</title>
+<title>割り勘電卓（バグ修正案）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
@@ -112,6 +113,12 @@
   }
   .step-head h2 { font-size: 1.12em; font-weight: 800; margin: 0; }
   .step-head .hint { margin-left: auto; color: var(--sub); font-size: .8em; font-weight: 700; text-align: right; }
+  .step-head .hint.limit-hint { font-size: .75em; line-height: 1.35; }
+  .required-tag {
+    background: var(--pink-soft); color: var(--pink-deep); font-size: .72em; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; white-space: nowrap;
+  }
+  input.invalid { border-color: var(--red) !important; background: var(--red-soft) !important; }
 
   input[type=number], input[type=text] {
     font-family: inherit;
@@ -238,10 +245,10 @@
   }
   .fixed-name { width: 34%; min-width: 0; text-align: left; font-size: 1em; padding: 10px 12px; }
   .fixed-amount-wrap { position: relative; flex: 1; min-width: 0; }
-  .fixed-amount-wrap input.fixed-amount { width: 100%; text-align: right; padding-right: 54px; font-size: 1.2em; }
+  .fixed-amount-wrap input.fixed-amount { width: 100%; min-width: 0; text-align: right; padding-right: 46px; font-size: 1.2em; }
   .fixed-amount-wrap .en {
-    position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
-    font-size: .95em; font-weight: 800; color: var(--sub); pointer-events: none;
+    position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+    font-weight: 800; color: var(--sub); pointer-events: none;
   }
   .fixed-amount.invalid { border-color: var(--red); background: var(--red-soft); }
   .fixed-remove {
@@ -253,35 +260,6 @@
   }
   .fixed-remove:active { transform: scale(.9); }
   .fixed-remove:hover { color: var(--red); border-color: var(--red); }
-  .promo-link {
-    display: none; margin: 22px 4px 8px; padding: 18px 20px;
-    border: 3px dashed var(--pink); border-radius: 24px;
-    background: linear-gradient(135deg, var(--yamabuki-soft), var(--pink-pale));
-    color: var(--ink); text-decoration: none; text-align: center;
-    box-shadow: 0 5px 0 rgba(242, 82, 125, .25);
-    transition: transform .15s ease, box-shadow .15s ease;
-  }
-  .promo-link.show { display: block; animation: pop .3s ease-out; }
-  .promo-label { display: inline-block; margin-bottom: 8px; padding: 3px 12px; border-radius: 999px; background: var(--card); color: var(--pink-deep); font-size: .8em; font-weight: 800; }
-  .promo-link:hover, .promo-link:focus-visible { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(242, 82, 125, .25); }
-  .promo-link:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(242, 82, 125, .25); }
-  .promo-title { display: block; font-size: 1.18em; font-weight: 800; }
-  .promo-text { display: block; margin-top: 6px; font-size: .92em; font-weight: 700; line-height: 1.7; }
-  .promo-action { display: inline-block; margin-top: 10px; padding: 6px 16px; border-radius: 999px; background: var(--pink-deep); color: #fff; font-weight: 800; }
-  @media (max-width: 560px) {
-    .fixed-row {
-      display: grid;
-      grid-template-columns: 36px minmax(0, 1fr) 40px;
-      grid-template-areas:
-        "coin name remove"
-        "coin amount amount";
-      align-items: center;
-    }
-    .fixed-coin { grid-area: coin; align-self: start; margin-top: 7px; }
-    .fixed-name { grid-area: name; width: 100%; }
-    .fixed-amount-wrap { grid-area: amount; width: 100%; }
-    .fixed-remove { grid-area: remove; }
-  }
   .btn-add-fixed {
     width: 100%; margin-top: 12px; min-height: 52px;
     border: 2px dashed var(--purple); border-radius: 16px;
@@ -330,13 +308,20 @@
   .pill {
     display: inline-flex; align-items: center; cursor: pointer;
     border: 2px solid var(--line); background: var(--input-bg);
-    border-radius: 999px; padding: 9px 18px; min-height: 46px;
+    border-radius: 999px; padding: 9px 15px; min-height: 46px;
     font-weight: 800; transition: background .15s, border-color .15s, transform .08s;
   }
   .pill:active { transform: scale(.96); }
   .pill input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .pill:has(input:checked) { background: var(--yamabuki); border-color: var(--yamabuki-deep); color: #fff; box-shadow: 0 3px 0 var(--yamabuki-deep); }
   .pill:has(input:focus-visible) { outline: 3px solid rgba(255, 125, 156, .55); outline-offset: 2px; }
+  .pill.disabled, .pill:has(input:disabled) {
+    opacity: .38; cursor: not-allowed; background: var(--input-empty);
+    box-shadow: none; text-decoration: line-through;
+  }
+  .pill.disabled:active, .pill:has(input:disabled):active { transform: none; }
+  .unit-note { display: none; margin: 6px 2px 0; font-size: .82em; font-weight: 700; color: var(--sub); }
+  .unit-note.show { display: block; }
 
   /* ボタンと結果 */
   .btn-area { display: grid; grid-template-columns: 1fr; gap: 10px; }
@@ -374,6 +359,16 @@
   }
   .btn-select:hover { background: var(--mint-soft); }
   .btn-select:active { transform: scale(.96); }
+  .btn-select:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform: translate(-50%, 16px); z-index: 50;
+    max-width: calc(100vw - 32px); padding: 12px 22px; border-radius: 999px;
+    background: var(--mint); color: #fff; font-weight: 800; text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .result-inner {
     background: var(--result-bg); border: 2px solid var(--line);
     border-radius: 18px; padding: 8px 16px;
@@ -408,6 +403,83 @@
     padding: 10px 14px; border: 2px solid var(--red); border-radius: 14px;
     margin: 10px 0; font-weight: 800;
   }
+  .reason-box {
+    background: var(--yamabuki-soft); color: var(--ink);
+    padding: 10px 14px; border: 2px dashed var(--yamabuki-deep); border-radius: 14px;
+    margin: 10px 0; font-weight: 700; font-size: .92em; line-height: 1.6;
+  }
+
+  /* 幅が狭いときは固定額を2段表示（1段目：名前と×、2段目：金額を広く） */
+  @media (max-width: 560px) {
+    .fixed-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "coin name remove" "amount amount amount";
+      align-items: center;
+      gap: 8px;
+    }
+    .fixed-coin { grid-area: coin; }
+    .fixed-name { grid-area: name; width: 100%; min-width: 0; }
+    .fixed-remove { grid-area: remove; }
+    .fixed-amount-wrap { grid-area: amount; width: 100%; min-width: 0; }
+    .fixed-amount-wrap input.fixed-amount { width: 100%; padding-right: 46px; }
+    .card { padding: 20px 16px; }
+    .role-name { font-size: .98em; }
+    .stepper input { width: 54px; }
+  }
+
+  /* 別アプリ紹介カード（計算結果が出たあとだけ表示） */
+  .promo-card {
+    display: none;
+    margin-top: 26px;
+    background: var(--mint-soft);
+    border: 3px dashed var(--mint);
+    border-radius: 26px;
+    padding: 22px 20px 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    animation: pop .3s ease-out;
+  }
+  .promo-card.show { display: block; }
+  .promo-badge {
+    display: inline-block;
+    background: var(--mint); color: #fff;
+    font-weight: 800; font-size: .82em; letter-spacing: .04em;
+    padding: 4px 16px; border-radius: 999px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.18);
+  }
+  .promo-title {
+    margin: 14px 0 6px; font-size: 1.28em; font-weight: 800; line-height: 1.4;
+    color: var(--ink); overflow-wrap: anywhere;
+  }
+  .promo-text {
+    margin: 0 auto 16px; max-width: 24em;
+    color: var(--ink); font-weight: 700; font-size: .95em;
+  }
+  .promo-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 54px; max-width: 100%;
+    padding: 12px 26px; border-radius: 999px;
+    background: var(--mint); color: #fff;
+    font-weight: 800; font-size: 1.05em; text-decoration: none;
+    box-shadow: 0 5px 0 #1f7a47;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .promo-link:active { transform: translateY(4px); box-shadow: 0 1px 0 #1f7a47; }
+  .promo-link:focus-visible { outline: 3px solid rgba(47, 158, 99, .55); outline-offset: 3px; }
+  .promo-note { margin: 12px 0 0; font-size: .8em; font-weight: 700; color: var(--sub); }
+
+  /* プライバシーの注意書き */
+  .privacy-note {
+    margin: 24px auto 2px;
+    max-width: 30em;
+    text-align: center;
+    color: var(--ink);
+    opacity: .78;
+    font-size: .82em;
+    font-weight: 700;
+    line-height: 1.75;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .fixed-row { animation: none; }
@@ -428,20 +500,20 @@
     <div class="step-head"><span class="step-badge">1</span><h2>お会計はいくら？</h2></div>
     <div class="money-wrap">
       <span class="yen" aria-hidden="true">¥</span>
-      <input id="total" type="text" inputmode="numeric" value="" placeholder="59,980" aria-label="合計金額（円）" oninput="formatNumber(this); updateCommonCount()">
+      <input id="total" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="59,980" aria-label="合計金額（円）">
       <span class="en" aria-hidden="true">円</span>
     </div>
   </section>
 
   <section class="step">
-    <div class="step-head"><span class="step-badge">2</span><h2>何人で分ける？</h2></div>
+    <div class="step-head"><span class="step-badge">2</span><h2>何人で分ける？</h2><span class="hint limit-hint">全体は99人まで<br>幹事は1人以上</span></div>
 
     <div class="role-row">
-      <span class="role-name">全体で</span>
+      <span class="role-name">全体で<span class="required-tag">必須</span></span>
       <span class="spacer"></span>
       <span class="stepper">
         <button type="button" class="step-btn" data-target="totalPeople" data-delta="-1" aria-label="全体の人数を1人減らす">−</button>
-        <input id="totalPeople" type="number" inputmode="numeric" min="0" max="100" step="1" value="" placeholder="10" aria-label="全体の人数" oninput="updateCommonCount()">
+        <input id="totalPeople" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" max="99" value="" placeholder="10" aria-label="全体の人数（必須、99人まで）">
         <button type="button" class="step-btn" data-target="totalPeople" data-delta="1" aria-label="全体の人数を1人増やす">＋</button>
       </span>
       <span class="unit-person">人</span>
@@ -449,11 +521,11 @@
 
     <div class="role-row">
       <span class="dot kanji" aria-hidden="true"></span>
-      <span class="role-name">幹事<span class="role-note">端数はここで調整</span></span>
+      <span class="role-name">幹事<span class="required-tag">1人以上</span><span class="role-note">丸め調整枠：端数はここで調整</span></span>
       <span class="spacer"></span>
       <span class="stepper">
         <button type="button" class="step-btn" data-target="kanji" data-delta="-1" aria-label="幹事を1人減らす">−</button>
-        <input id="kanji" type="number" inputmode="numeric" min="0" max="50" step="1" value="1" placeholder="1" aria-label="幹事の人数" oninput="updateCommonCount()">
+        <input id="kanji" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" min="1" max="99" value="1" placeholder="1" aria-label="幹事の人数（1人以上、丸め調整枠）">
         <button type="button" class="step-btn" data-target="kanji" data-delta="1" aria-label="幹事を1人増やす">＋</button>
       </span>
       <span class="unit-person">人</span>
@@ -465,7 +537,7 @@
       <span class="spacer"></span>
       <span class="stepper">
         <button type="button" class="step-btn" data-target="more" data-delta="-1" aria-label="多めに出す人を1人減らす">−</button>
-        <input id="more" type="number" inputmode="numeric" min="0" max="50" step="1" value="" placeholder="0" aria-label="多めに出す人の人数" oninput="updateCommonCount()">
+        <input id="more" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" max="99" value="" placeholder="0" aria-label="多めに出す人の人数">
         <button type="button" class="step-btn" data-target="more" data-delta="1" aria-label="多めに出す人を1人増やす">＋</button>
       </span>
       <span class="unit-person">人</span>
@@ -483,7 +555,7 @@
       <span class="spacer"></span>
       <span class="stepper">
         <button type="button" class="step-btn" data-target="less" data-delta="-1" aria-label="少なめでOKな人を1人減らす">−</button>
-        <input id="less" type="number" inputmode="numeric" min="0" max="50" step="1" value="" placeholder="0" aria-label="少なめでOKな人の人数" oninput="updateCommonCount()">
+        <input id="less" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" max="99" value="" placeholder="0" aria-label="少なめでOKな人の人数">
         <button type="button" class="step-btn" data-target="less" data-delta="1" aria-label="少なめでOKな人を1人増やす">＋</button>
       </span>
       <span class="unit-person">人</span>
@@ -522,10 +594,12 @@
     <div class="step-head"><span class="step-badge">3</span><h2>金額のまるめ方</h2><span class="hint">幹事と固定額の人以外</span></div>
     <div class="pill-label">いくら単位でまるめる？</div>
     <div class="pill-group" role="radiogroup" aria-label="丸め単位">
+      <label class="pill"><input type="radio" name="unit" value="10">10円ごと</label>
       <label class="pill"><input type="radio" name="unit" value="100" checked>100円ごと</label>
       <label class="pill"><input type="radio" name="unit" value="500">500円ごと</label>
       <label class="pill"><input type="radio" name="unit" value="1000">1,000円ごと</label>
     </div>
+    <p class="unit-note" id="unitNote"></p>
     <div class="pill-label">端数はどっちに寄せる？</div>
     <div class="pill-group" role="radiogroup" aria-label="端数処理">
       <label class="pill"><input type="radio" name="kanjiMode" value="less" checked>幹事が少なめ</label>
@@ -560,33 +634,208 @@
     </div>
   </div>
 </div>
-<a class="promo-link" id="shoppingPromo" href="https://mi2t-apps.github.io/shopping-checklist/" target="_blank" rel="noopener noreferrer">
-  <span class="promo-label">こちらは別のアプリです</span>
-  <span class="promo-title">🛒 全部そろった！おかいものチェックリスト</span>
-  <span class="promo-text">割り勘が終わったら、おかいものもチェックしてみない？<br>買うものをチェックして、全部そろったら演出でお知らせ♪</span>
-  <span class="promo-action">別のアプリを見てみる ↗</span>
-</a>
-<p style="text-align:center;color:var(--sub);font-size:.78rem;font-weight:700;line-height:1.7;margin:18px 8px 4px;">入力した金額や名前は外部に送信されません。ページの利用状況を知るため、アクセス数だけを数えています。</p>
+
+<section class="promo-card" id="promoCard" aria-label="別のアプリの紹介" hidden>
+  <span class="promo-badge">こちらは別のアプリです</span>
+  <h2 class="promo-title">🛒 全部そろった！おかいものチェックリスト</h2>
+  <p class="promo-text">割り勘が終わったら、おかいものもチェックしてみない？買うものをチェックして、全部そろったら演出でお知らせ♪</p>
+  <a class="promo-link" href="https://mi2t-apps.github.io/shopping-checklist/" target="_blank" rel="noopener noreferrer">別のアプリを見てみる ↗</a>
+  <p class="promo-note">割り勘電卓とは別のページが、新しいウィンドウで開きます</p>
+</section>
+
+<footer class="privacy-note">
+  金額や名前はこのページの中だけのものだよ。サーバーには送られず、アクセス数だけを数えています。<br>
+  このページはGitHub Pagesで公開しています。
+</footer>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 var NAME_EXAMPLES = ['例：部長', '例：課長', '例：新人さん', '名前（任意）'];
 var AMOUNT_EXAMPLES = ['10,000', '5,000', '1,000', '3,000'];
 
+var MAX_AMOUNT_DIGITS = 11;
+var MAX_TOTAL_PEOPLE = 99;
+var preferredUnit = 100;
+
+function normalizeDigits(value) {
+  return String(value == null ? '' : value)
+    .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/，/g, ',');
+}
+
 function cleanupNumber(value) {
-  var cleaned = String(value == null ? '' : value).replace(/[^0-9]/g, '');
+  var cleaned = normalizeDigits(value).replace(/,/g, '');
+  if (!/^[0-9]*$/.test(cleaned)) return 0;
   return parseInt(cleaned, 10) || 0;
 }
 
-function getInt(id, max) {
-  var v = Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
-  return Math.min(max || 50, v);
+function getInt(id) {
+  var v = parseInt(document.getElementById(id).value, 10);
+  return isNaN(v) || v < 0 ? 0 : v;
 }
 
 function formatNumber(input) {
-  var digits = input.value.replace(/[^0-9]/g, '');
+  var digits = normalizeDigits(input.value).replace(/,/g, '');
   if (digits === '') { input.value = ''; return; }
+  var caretDigits = null;
+  try {
+    if (typeof input.selectionStart === 'number') {
+      caretDigits = normalizeDigits(input.value.slice(0, input.selectionStart)).replace(/[^0-9]/g, '').length;
+    }
+  } catch (e) { caretDigits = null; }
   input.value = (parseInt(digits, 10) || 0).toLocaleString('ja-JP');
+  if (caretDigits !== null && document.activeElement === input) {
+    var pos = 0, seen = 0;
+    while (pos < input.value.length && seen < caretDigits) {
+      if (/[0-9]/.test(input.value.charAt(pos))) seen++;
+      pos++;
+    }
+    try { input.setSelectionRange(pos, pos); } catch (e) {}
+  }
+}
+
+function showInputNotice(message) {
+  var box = document.getElementById('errorBox');
+  box.textContent = message;
+  box.classList.add('show');
+  if (typeof showToast === 'function') showToast(message);
+}
+
+function hideResults() {
+  var results = document.getElementById('results');
+  if (results) results.style.display = 'none';
+  setPromoVisible(false);
+}
+
+/* 金額欄: 数字とカンマだけ。マイナス・小数は入力も貼り付けも受け付けず、
+   勝手に別の金額へ変えない（貼り付けはまるごと拒否する）。 */
+function proposedValue(input, inserted) {
+  var start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+  var end = typeof input.selectionEnd === 'number' ? input.selectionEnd : input.value.length;
+  return input.value.slice(0, start) + inserted + input.value.slice(end);
+}
+
+function attachAmountGuard(input, onChange) {
+  input.dataset.prev = input.value || '';
+  function reject() {
+    showInputNotice('金額には数字だけ入力してください（マイナスや小数は使えません）');
+  }
+  function rejectTooLong() {
+    showInputNotice('金額は' + MAX_AMOUNT_DIGITS + '桁まで入力できます');
+  }
+  input.addEventListener('beforeinput', function (e) {
+    if (e.data == null) return;
+    var text = normalizeDigits(e.data);
+    if (!/^[0-9,]+$/.test(text)) { e.preventDefault(); reject(); return; }
+    var digits = normalizeDigits(proposedValue(input, text)).replace(/[^0-9]/g, '').length;
+    if (digits > MAX_AMOUNT_DIGITS) { e.preventDefault(); rejectTooLong(); }
+  });
+  input.addEventListener('paste', function (e) {
+    var text = (e.clipboardData || window.clipboardData).getData('text');
+    var normalized = normalizeDigits(text).trim();
+    if (!/^[0-9,]+$/.test(normalized)) { e.preventDefault(); reject(); return; }
+    var digits = normalizeDigits(proposedValue(input, normalized)).replace(/[^0-9]/g, '').length;
+    if (digits > MAX_AMOUNT_DIGITS) { e.preventDefault(); rejectTooLong(); }
+  });
+  input.addEventListener('input', function () {
+    var normalized = normalizeDigits(input.value);
+    if (!/^[0-9,]*$/.test(normalized)) {
+      input.value = input.dataset.prev || '';
+      reject();
+      return;
+    }
+    if (normalized.replace(/[^0-9]/g, '').length > MAX_AMOUNT_DIGITS) {
+      input.value = input.dataset.prev || '';
+      rejectTooLong();
+      return;
+    }
+    input.value = normalized;
+    formatNumber(input);
+    input.dataset.prev = input.value;
+    clearError();
+    hideResults();
+    if (onChange) onChange();
+  });
+}
+
+/* 人数欄: 数字だけ（マイナス・小数・指数表記は不可）。上限超過は黙って丸めず、そのまま表示して知らせる。 */
+function othersSum() {
+  return getInt('kanji') + getInt('more') + getInt('less') + getFixedRows().length;
+}
+
+/* proposed（文字列）が人数として入力できるか判定する。矛盾する人数は入力させない。 */
+function validatePeopleValue(id, proposed) {
+  if (proposed === '') {
+    if (id === 'kanji') return { ok: false, message: '幹事は1人以上必要です（丸め調整枠です）' };
+    return { ok: true };
+  }
+  if (!/^[0-9]+$/.test(proposed)) return { ok: false, message: '人数には数字だけ入力してください' };
+  var num = parseInt(proposed, 10);
+  var others = othersSum();
+  if (id === 'totalPeople') {
+    if (num < 1) return { ok: false, message: '全体の人数は1人以上です' };
+    if (num > MAX_TOTAL_PEOPLE) return { ok: false, message: '全体の人数は' + MAX_TOTAL_PEOPLE + '人までです' };
+    if (num < others) {
+      return { ok: false, message: '内訳の合計が' + others + '人います。全体を' + num + '人にする前に、幹事・多め・少なめ・固定額の人数を減らしてください' };
+    }
+    return { ok: true };
+  }
+  if (id === 'kanji' && num < 1) return { ok: false, message: '幹事は1人以上必要です（丸め調整枠です）' };
+  var totalEntered = document.getElementById('totalPeople').value.trim() !== '';
+  var totalPeople = getInt('totalPeople');
+  var limit = totalEntered && totalPeople > 0 ? totalPeople : MAX_TOTAL_PEOPLE;
+  var newOthers = others - getInt(id) + num;
+  if (newOthers > limit) {
+    return { ok: false, message: totalEntered
+      ? '全体の人数（' + limit + '人）を超えてしまいます。全体を増やすか、ほかの人数を減らしてください'
+      : '内訳の合計は' + MAX_TOTAL_PEOPLE + '人までです（全体の人数の上限）' };
+  }
+  return { ok: true };
+}
+
+function attachPeopleGuard(input) {
+  input.dataset.prev = input.value || '';
+  function reject(message) {
+    showInputNotice(message || '人数には数字だけ入力してください（マイナスや小数は使えません）');
+  }
+  input.addEventListener('beforeinput', function (e) {
+    if (e.data == null) return;
+    var text = normalizeDigits(e.data);
+    if (!/^[0-9]+$/.test(text)) { e.preventDefault(); reject(); return; }
+    var proposed = normalizeDigits(proposedValue(input, text));
+    var v = validatePeopleValue(input.id, proposed);
+    if (!v.ok) { e.preventDefault(); reject(v.message); }
+  });
+  input.addEventListener('paste', function (e) {
+    var text = (e.clipboardData || window.clipboardData).getData('text');
+    var normalized = normalizeDigits(text).trim();
+    if (!/^[0-9]+$/.test(normalized)) { e.preventDefault(); reject(); return; }
+    var proposed = normalizeDigits(proposedValue(input, normalized));
+    var v = validatePeopleValue(input.id, proposed);
+    if (!v.ok) { e.preventDefault(); reject(v.message); }
+  });
+  input.addEventListener('input', function () {
+    var normalized = normalizeDigits(input.value).replace(/^0+(?=[0-9])/, '');
+    if (!/^[0-9]*$/.test(normalized)) {
+      input.value = input.dataset.prev || '';
+      reject();
+      return;
+    }
+    var v = validatePeopleValue(input.id, normalized);
+    if (!v.ok) {
+      input.value = input.dataset.prev || '';
+      reject(v.message);
+      updateCommonCount();
+      return;
+    }
+    input.value = normalized;
+    input.dataset.prev = input.value;
+    clearError();
+    hideResults();
+    updateCommonCount();
+  });
 }
 
 function escapeHtml(s) {
@@ -599,10 +848,19 @@ function roundToUnitFloor(val, unit) { return Math.floor(val / unit) * unit; }
 function roundToUnitCeil(val, unit) { return Math.ceil(val / unit) * unit; }
 
 function showError(message) {
+  hideResults();
   var box = document.getElementById('errorBox');
   box.textContent = message;
   box.classList.add('show');
   box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function setPromoVisible(visible) {
+  var card = document.getElementById('promoCard');
+  if (!card) return;
+  card.classList.toggle('show', !!visible);
+  if (visible) { card.removeAttribute('hidden'); }
+  else { card.setAttribute('hidden', ''); }
 }
 
 function clearError() {
@@ -626,25 +884,37 @@ function getFixedRows() {
 
 function addFixedRow() {
   var container = document.getElementById('fixedRows');
+  var totalEntered = document.getElementById('totalPeople').value.trim() !== '';
+  var limit = totalEntered && getInt('totalPeople') > 0 ? getInt('totalPeople') : MAX_TOTAL_PEOPLE;
+  if (othersSum() >= limit) {
+    showInputNotice(totalEntered
+      ? '全体の人数（' + limit + '人）いっぱいです。固定額の人を追加する前に、全体を増やすかほかの人数を減らしてください'
+      : '内訳の合計は' + MAX_TOTAL_PEOPLE + '人までです（全体の人数の上限）');
+    return;
+  }
+  hideResults();
   var idx = container.children.length;
   var row = document.createElement('div');
   row.className = 'fixed-row';
   row.innerHTML =
     '<span class="fixed-coin" aria-hidden="true">¥</span>' +
-    '<input type="text" class="fixed-name" maxlength="12" placeholder="' + NAME_EXAMPLES[Math.min(idx, NAME_EXAMPLES.length - 1)] + '" aria-label="固定額の人の名前（任意）">' +
+    '<input type="text" class="fixed-name" maxlength="6" placeholder="' + NAME_EXAMPLES[Math.min(idx, NAME_EXAMPLES.length - 1)] + '" aria-label="固定額の人の名前（任意、6文字まで）">' +
     '<span class="fixed-amount-wrap">' +
       '<input type="text" class="fixed-amount" inputmode="numeric" placeholder="' + AMOUNT_EXAMPLES[Math.min(idx, AMOUNT_EXAMPLES.length - 1)] + '" aria-label="固定額（円）">' +
       '<span class="en" aria-hidden="true">円</span>' +
     '</span>' +
     '<button type="button" class="fixed-remove" aria-label="この人を削除">×</button>';
   var amountInput = row.querySelector('.fixed-amount');
-  amountInput.addEventListener('input', function () {
-    formatNumber(amountInput);
+  attachAmountGuard(amountInput, function () {
     amountInput.classList.remove('invalid');
     updateCommonCount();
   });
+  row.querySelector('.fixed-name').addEventListener('input', function () {
+    hideResults();
+  });
   row.querySelector('.fixed-remove').addEventListener('click', function () {
     row.remove();
+    hideResults();
     updateCommonCount();
   });
   container.appendChild(row);
@@ -654,7 +924,8 @@ function addFixedRow() {
 
 /* ---- 人数の集計と表示 ---- */
 function getCounts() {
-  var totalPeople = getInt('totalPeople', 100);
+  var totalPeopleEntered = document.getElementById('totalPeople').value.trim() !== '';
+  var totalPeople = getInt('totalPeople');
   var kanji = getInt('kanji');
   var more = getInt('more');
   var less = getInt('less');
@@ -662,12 +933,18 @@ function getCounts() {
   var fixedCount = fixedRows.length;
   var fixedSum = fixedRows.reduce(function (a, r) { return a + r.amount; }, 0);
   var others = kanji + more + less + fixedCount;
-  var common = totalPeople > 0 ? Math.max(0, totalPeople - others) : 0;
-  var over = totalPeople > 0 ? Math.max(0, others - totalPeople) : 0;
+  var common = totalPeopleEntered ? Math.max(0, totalPeople - others) : 0;
+  var over = totalPeopleEntered ? Math.max(0, others - totalPeople) : 0;
+  var limitMessage = '';
+  if (totalPeople > MAX_TOTAL_PEOPLE) limitMessage = '全体の人数は' + MAX_TOTAL_PEOPLE + '人までだよ（いま' + totalPeople + '人）';
+  else if (kanji < 1) limitMessage = '幹事は1人以上必要だよ（丸め調整枠だよ）';
+  else if (others > MAX_TOTAL_PEOPLE) limitMessage = '内訳の合計は' + MAX_TOTAL_PEOPLE + '人までだよ（いま' + others + '人）';
   return {
+    totalPeopleEntered: totalPeopleEntered,
     totalPeople: totalPeople, kanji: kanji, more: more, less: less,
     fixedRows: fixedRows, fixedCount: fixedCount, fixedSum: fixedSum,
     others: others, common: common, over: over,
+    limitMessage: limitMessage,
     count: others + common
   };
 }
@@ -676,8 +953,8 @@ function updateCommonCount() {
   var c = getCounts();
   var total = cleanupNumber(document.getElementById('total').value);
 
-  document.getElementById('commonNum').textContent = c.common;
-  document.getElementById('commonRow').classList.toggle('over', c.over > 0);
+  document.getElementById('commonNum').textContent = c.totalPeopleEntered ? c.common : '—';
+  document.getElementById('commonRow').classList.toggle('over', c.over > 0 || !!c.limitMessage);
   document.getElementById('fixedCount').textContent = c.fixedCount + '人';
   document.getElementById('moreSliderRow').classList.toggle('dim', c.more === 0);
   document.getElementById('lessSliderRow').classList.toggle('dim', c.less === 0);
@@ -685,15 +962,19 @@ function updateCommonCount() {
   var eq = document.getElementById('countEquation');
   var parts = '幹事' + c.kanji + ' ＋ 多め' + c.more + ' ＋ 少なめ' + c.less +
               ' ＋ 固定' + c.fixedCount + ' ＋ 標準' + c.common;
-  if (c.over > 0) {
+  if (c.limitMessage) {
+    eq.className = 'count-equation over';
+    eq.textContent = c.limitMessage;
+  } else if (c.over > 0) {
     eq.className = 'count-equation over';
     eq.innerHTML = parts + ' ＝ <span class="eq-num">' + c.others + '人</span>（全体より' + c.over + '人多いよ）';
-  } else if (c.totalPeople > 0) {
+  } else if (c.totalPeopleEntered) {
     eq.className = 'count-equation';
     eq.innerHTML = parts + ' ＝ <span class="eq-num">' + c.count + '人</span>';
   } else {
     eq.className = 'count-equation';
-    eq.innerHTML = parts + ' ＝ <span class="eq-num">' + c.count + '人</span>（全体の人数を入れると標準が決まるよ）';
+    eq.innerHTML = '幹事' + c.kanji + ' ＋ 多め' + c.more + ' ＋ 少なめ' + c.less +
+      ' ＋ 固定' + c.fixedCount + ' ＋ 標準？（全体の人数を入れてね・必須）';
   }
 
   var summary = document.getElementById('fixedSummary');
@@ -718,20 +999,77 @@ document.querySelectorAll('.step-btn').forEach(function (btn) {
   btn.addEventListener('click', function () {
     var input = document.getElementById(btn.getAttribute('data-target'));
     var delta = parseInt(btn.getAttribute('data-delta'), 10);
-    var max = parseInt(input.getAttribute('max'), 10) || 50;
-    var v = Math.max(0, Math.min(max, (parseInt(input.value, 10) || 0) + delta));
-    input.value = (v === 0 && input.id !== 'kanji') ? '' : String(v);
+    var current = parseInt(input.value, 10) || 0;
+    var next;
+    if (input.id === 'totalPeople' && input.value.trim() === '' && delta > 0) {
+      next = Math.max(1, othersSum());
+    } else {
+      next = current + delta;
+    }
+    if (next < 0) return;
+    var v = validatePeopleValue(input.id, String(next));
+    if (!v.ok) { showInputNotice(v.message); return; }
+    input.value = (next === 0 && input.id !== 'kanji') ? '' : String(next);
+    input.dataset.prev = input.value;
+    clearError();
+    hideResults();
     updateCommonCount();
   });
 });
 
+/* ---- 丸め単位の非アクティブ化 ----
+   合計金額より大きい単位は選べない。合計が10円以下でも10円単位だけは例外で選べる。
+   選択中の単位が選べなくなったら、選べる最大の単位へ自動で切り替える。
+   合計を入力し直して元の単位がまた選べるようになったら、元の選択に戻す。 */
+function updateUnitAvailability() {
+  var total = cleanupNumber(document.getElementById('total').value);
+  var radios = Array.prototype.slice.call(document.querySelectorAll('input[name="unit"]'));
+  var anyDisabled = false;
+  radios.forEach(function (radio) {
+    var unit = parseInt(radio.value, 10);
+    var disabled = total > 0 && unit > total && unit !== 10;
+    radio.disabled = disabled;
+    if (disabled) anyDisabled = true;
+    var label = radio.closest ? radio.closest('.pill') : radio.parentNode;
+    if (label && label.classList) label.classList.toggle('disabled', disabled);
+  });
+  var note = document.getElementById('unitNote');
+  if (note) {
+    note.textContent = anyDisabled ? '合計金額より大きい丸め単位は選べません' : '';
+    note.classList.toggle('show', anyDisabled);
+  }
+  var checked = document.querySelector('input[name="unit"]:checked');
+  var preferred = radios.filter(function (r) { return parseInt(r.value, 10) === preferredUnit; })[0];
+  if (preferred && !preferred.disabled) {
+    if (!checked || checked !== preferred) preferred.checked = true;
+    return;
+  }
+  if (checked && !checked.disabled) return;
+  var enabled = radios.filter(function (r) { return !r.disabled; });
+  if (enabled.length > 0) enabled[enabled.length - 1].checked = true;
+}
+
 /* ---- 計算 ---- */
 function calculate() {
   clearError();
+  hideResults();
+  updateUnitAvailability();
   var total = cleanupNumber(document.getElementById('total').value);
   if (total <= 0) { showError('合計金額を入力してください'); return; }
 
   var c = getCounts();
+
+  if (!c.totalPeopleEntered || c.totalPeople <= 0) {
+    showError('全体の人数を入力してください（必須です）');
+    document.getElementById('totalPeople').focus();
+    return;
+  }
+  if (c.kanji < 1) {
+    showError('幹事は1人以上必要です（丸め調整枠です）');
+    document.getElementById('kanji').focus();
+    return;
+  }
+  if (c.limitMessage) { showError(c.limitMessage.replace('だよ', 'です')); return; }
 
   var emptyRow = null;
   c.fixedRows.forEach(function (r) {
@@ -744,7 +1082,6 @@ function calculate() {
     return;
   }
   if (c.fixedSum > total) { showError('固定額の合計がお会計を超えています'); return; }
-  if (c.count === 0) { showError('人数を入力してください'); return; }
   if (c.over > 0) {
     showError('全体の人数（' + c.totalPeople + '人）より、内訳の合計（' + c.others + '人）が多くなっています。人数を見直してください');
     return;
@@ -762,6 +1099,7 @@ function calculate() {
 
   var calcMembers = people.filter(function (p) { return p.type !== 'fixed'; });
   var currentTotal = total - c.fixedSum;
+  var resultNotes = [];
 
   if (calcMembers.length === 0) {
     if (currentTotal !== 0) {
@@ -787,38 +1125,59 @@ function calculate() {
 
     var sumW = calcMembers.reduce(function (a, b) { return a + b.w; }, 0);
     var base = sumW > 0 ? currentTotal / sumW : 0;
-    var roundFunc = (kanjiMode === 'more')
-      ? function (v) { return roundToUnitFloor(v, unit); }
-      : function (v) { return roundToUnitCeil(v, unit); };
+    var kanjiMembers = calcMembers.filter(function (p) { return p.type === 'kanji'; });
+    var others = calcMembers.filter(function (p) { return p.type !== 'kanji'; });
+    var roundingMembers = kanjiMembers.length > 0 ? others : calcMembers;
 
-    var sumRoundedOthers = 0;
-    calcMembers.forEach(function (p) {
-      if (p.type === 'kanji') {
-        p.val = 0;
+    /* 丸め単位が大きすぎて合計が合わない／誰かが0円やマイナスになる場合は、
+       単位を1段ずつ細かくして配分し直す。最後は必ず合計ぴったりに調整する。 */
+    var unitOptions = [1000, 500, 100, 10].filter(function (u) { return u <= unit; });
+    var effectiveUnit = 10;
+    for (i = 0; i < unitOptions.length; i++) {
+      var u = unitOptions[i];
+      var feasible;
+      if (kanjiMode === 'less') {
+        // 幹事以外を切り上げても、お会計を超えない単位を選ぶ
+        var ceilSum = roundingMembers.reduce(function (a, p) { return a + roundToUnitCeil(base * p.w, u); }, 0);
+        feasible = ceilSum <= currentTotal;
       } else {
-        p.val = Math.max(0, roundFunc(base * p.w));
-        sumRoundedOthers += p.val;
+        // 幹事以外を切り下げても、誰も0円にならない単位を選ぶ（理想額が小さい人は除く）
+        feasible = roundingMembers.every(function (p) {
+          return base * p.w < 1 || roundToUnitFloor(base * p.w, u) > 0;
+        });
       }
+      if (feasible || u === 10) { effectiveUnit = u; break; }
+    }
+
+    if (effectiveUnit < unit) {
+      resultNotes.push('選んだ丸め単位（' + unit.toLocaleString() + '円ごと）では合計が合わないため、' +
+        effectiveUnit.toLocaleString() + '円ごとに細かくして計算しました。');
+    }
+    var roundFunc = (kanjiMode === 'more')
+      ? function (v) { return roundToUnitFloor(v, effectiveUnit); }
+      : function (v) { return roundToUnitCeil(v, effectiveUnit); };
+    roundingMembers.forEach(function (p) {
+      p.val = Math.max(0, roundFunc(base * p.w));
     });
 
-    // 幹事が差額を全吸収する
-    var kanjiTotalShare = total - (sumRoundedOthers + c.fixedSum);
-    var sumNow, diff;
-    if (c.kanji > 0) {
-      var totalKanjiRound = Math.round(kanjiTotalShare / c.kanji);
-      calcMembers.forEach(function (p) {
-        if (p.type === 'kanji') p.val = Math.max(0, totalKanjiRound);
-      });
-      sumNow = people.reduce(function (a, b) { return a + (b.val || 0); }, 0);
-      diff = total - sumNow;
-      if (diff !== 0) {
-        var kanjiIndices = [];
-        people.forEach(function (p, idx) { if (p.type === 'kanji') kanjiIndices.push(idx); });
-        distributeDiff(people, kanjiIndices, diff);
+    if (kanjiMembers.length > 0) {
+      var sumOthers = others.reduce(function (a, p) { return a + p.val; }, 0);
+      if (sumOthers > currentTotal) {
+        // 1円単位でも超える極端なケース: 幹事がマイナスにならないよう他から引く
+        var otherIndices = [];
+        people.forEach(function (p, idx) { if (p.type !== 'kanji' && p.type !== 'fixed') otherIndices.push(idx); });
+        distributeDiff(people, otherIndices, currentTotal - sumOthers);
+        sumOthers = others.reduce(function (a, p) { return a + p.val; }, 0);
       }
+      var kanjiShare = Math.max(0, currentTotal - sumOthers);
+      var kanjiBase = Math.floor(kanjiShare / kanjiMembers.length);
+      var kanjiRest = kanjiShare - kanjiBase * kanjiMembers.length;
+      kanjiMembers.forEach(function (p, idx) {
+        p.val = kanjiBase + (idx < kanjiRest ? 1 : 0);
+      });
     } else {
-      sumNow = people.reduce(function (a, b) { return a + (b.val || 0); }, 0);
-      diff = total - sumNow;
+      var sumNow = calcMembers.reduce(function (a, p) { return a + p.val; }, 0);
+      var diff = currentTotal - sumNow;
       if (diff !== 0) {
         var targets = [];
         people.forEach(function (p, idx) { if (p.type !== 'fixed') targets.push(idx); });
@@ -827,36 +1186,81 @@ function calculate() {
     }
   }
 
-  renderResults(people, total);
+  // 最終確認: 合計が必ずお会計と一致し、誰もマイナスにならないこと
+  var finalSum = people.reduce(function (a, b) { return a + (b.val || 0); }, 0);
+  if (finalSum !== total) {
+    var adjustTargets = [];
+    people.forEach(function (p, idx) { if (p.type !== 'fixed') adjustTargets.push(idx); });
+    distributeDiff(people, adjustTargets, total - finalSum);
+    finalSum = people.reduce(function (a, b) { return a + (b.val || 0); }, 0);
+    if (finalSum !== total) {
+      showError('合計が合うように計算できませんでした。金額や人数を見直してください');
+      return;
+    }
+  }
+
+  /* 少なめの人が幹事より多くなった場合は、その理由を結果に表示する（配分自体は変えない）。 */
+  var kanjiVals = people.filter(function (p) { return p.type === 'kanji'; }).map(function (p) { return p.val; });
+  var lessVals = people.filter(function (p) { return p.type === 'less'; }).map(function (p) { return p.val; });
+  if (kanjiVals.length > 0 && lessVals.length > 0 &&
+      Math.max.apply(null, lessVals) > Math.min.apply(null, kanjiVals)) {
+    var modeNow = document.querySelector('input[name="kanjiMode"]:checked').value;
+    var unitNow = parseInt(document.querySelector('input[name="unit"]:checked').value, 10);
+    var reason;
+    if (modeNow === 'less') {
+      reason = '丸め単位（' + unitNow.toLocaleString() + '円ごと）で少なめの人の金額を切り上げたため、' +
+        '端数を調整する幹事の分が小さくなりました';
+    } else if (kanjiVals.length > 1) {
+      reason = '端数を複数の幹事で分けて調整したため、幹事1人あたりの分が小さくなりました';
+    } else {
+      reason = '端数を幹事側で調整したため、幹事の分が小さくなりました';
+    }
+    if (Math.min.apply(null, kanjiVals) === 0) reason += '（幹事は0円になっています）';
+    resultNotes.push('少なめの人が幹事より多くなっています。' + reason + '。');
+  }
+
+  renderResults(people, total, resultNotes);
 }
 
+/* diff円を対象者へできるだけ均等に配る（引くときは0円未満にしない）。 */
 function distributeDiff(arr, indices, diff) {
   if (diff === 0 || indices.length === 0) return;
-  var sign = diff > 0 ? 1 : -1;
-  var absDiff = Math.abs(diff);
-  var k = 0;
-  var stalls = 0;
-  while (absDiff > 0) {
-    var idx = indices[k % indices.length];
-    var newVal = (arr[idx].val || 0) + sign;
-    if (newVal >= 0) {
-      arr[idx].val = newVal;
-      absDiff--;
-      stalls = 0;
-    } else {
-      stalls++;
-      if (stalls >= indices.length) break;
+  if (diff > 0) {
+    var q = Math.floor(diff / indices.length);
+    var r = diff - q * indices.length;
+    indices.forEach(function (idx, k) {
+      arr[idx].val = (arr[idx].val || 0) + q + (k < r ? 1 : 0);
+    });
+    return;
+  }
+  var excess = -diff;
+  while (excess > 0) {
+    var active = indices.filter(function (idx) { return (arr[idx].val || 0) > 0; });
+    if (active.length === 0) break;
+    active.sort(function (a, b) { return arr[b].val - arr[a].val; });
+    var share = Math.ceil(excess / active.length);
+    var progressed = false;
+    for (var k = 0; k < active.length && excess > 0; k++) {
+      var take = Math.min(arr[active[k]].val, share, excess);
+      if (take > 0) {
+        arr[active[k]].val -= take;
+        excess -= take;
+        progressed = true;
+      }
     }
-    k++;
+    if (!progressed) break;
   }
 }
 
-function renderResults(people, total) {
+function renderResults(people, total, notes) {
   var finalSum = people.reduce(function (a, b) { return a + (b.val || 0); }, 0);
   var isMismatch = total !== finalSum;
   var warningBox = isMismatch
     ? '<div class="warning-box">注意: お会計（' + total.toLocaleString() + '円）と計算合計（' + finalSum.toLocaleString() + '円）が異なります。差額: ' + (total - finalSum).toLocaleString() + '円</div>'
     : '';
+  var notesHtml = (notes || []).map(function (n) {
+    return '<div class="reason-box">' + escapeHtml(n) + '</div>';
+  }).join('');
   var checkHtml = '<div class="check-line">合計 ' + finalSum.toLocaleString() + '円 ' +
     (isMismatch ? '<span class="mismatch-sum">（お会計と差があります）</span>' : '<span class="ok">ぴったり！</span>') + '</div>';
 
@@ -898,11 +1302,11 @@ function renderResults(people, total) {
       '<span class="pay-amount ' + payClass(p) + '">' + (p.val || 0).toLocaleString() + ' 円</span></div>';
   });
 
-  document.getElementById('resultsSummary').innerHTML = summaryHtml + warningBox + checkHtml;
-  document.getElementById('resultsDetail').innerHTML = detailHtml + warningBox + checkHtml;
+  document.getElementById('resultsSummary').innerHTML = summaryHtml + notesHtml + warningBox + checkHtml;
+  document.getElementById('resultsDetail').innerHTML = detailHtml + notesHtml + warningBox + checkHtml;
   var results = document.getElementById('results');
   results.style.display = 'block';
-  document.getElementById('shoppingPromo').classList.add('show');
+  setPromoVisible(true);
   results.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -917,30 +1321,57 @@ function resetAll() {
   document.getElementById('moreVal').textContent = '×1.5';
   document.getElementById('lessRatio').value = 0.5;
   document.getElementById('lessVal').textContent = '×0.5';
+  preferredUnit = 100;
   document.querySelector('input[name="unit"][value="100"]').checked = true;
   document.querySelector('input[name="kanjiMode"][value="less"]').checked = true;
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('shoppingPromo').classList.remove('show');
+  ['total', 'totalPeople', 'kanji', 'more', 'less'].forEach(function (id) {
+    document.getElementById(id).dataset.prev = document.getElementById(id).value;
+  });
+  hideResults();
   clearError();
   updateCommonCount();
+  updateUnitAvailability();
+}
+
+var toastTimer = null;
+function showToast(message) {
+  var toast = document.getElementById('toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    toast.classList.remove('show');
+    toastTimer = null;
+  }, 2200);
 }
 
 function copyResult(mode, btn) {
+  if (btn.disabled) return;
   var targetId = mode === 'summary' ? 'resultsSummary' : 'resultsDetail';
   var resultDiv = document.getElementById(targetId);
   if (resultDiv.innerHTML === '') { showError('先に計算してください'); return; }
-  var org = btn.textContent;
+  btn.disabled = true;
+  var finished = false;
   function done(msg) {
-    btn.textContent = msg;
-    setTimeout(function () { btn.textContent = org; }, 2500);
+    if (finished) return;
+    finished = true;
+    showToast(msg);
+    setTimeout(function () {
+      btn.disabled = false;
+    }, 2200);
   }
   function fallbackSelect() {
-    var range = document.createRange();
-    range.selectNodeContents(resultDiv);
-    var selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    done('選択しました！コピーしてね');
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(resultDiv);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      done('選択しました！コピーしてね');
+    } catch (e) {
+      done('コピーできませんでした');
+    }
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(resultDiv.innerText).then(function () {
@@ -951,8 +1382,28 @@ function copyResult(mode, btn) {
   }
 }
 
+attachAmountGuard(document.getElementById('total'), function () {
+  updateCommonCount();
+  updateUnitAvailability();
+});
+['totalPeople', 'kanji', 'more', 'less'].forEach(function (id) {
+  attachPeopleGuard(document.getElementById(id));
+});
+['moreRatio', 'lessRatio'].forEach(function (id) {
+  document.getElementById(id).addEventListener('input', hideResults);
+});
+document.querySelectorAll('input[name="unit"]').forEach(function (radio) {
+  radio.addEventListener('change', function () {
+    if (!radio.disabled) preferredUnit = parseInt(radio.value, 10);
+    hideResults();
+  });
+});
+document.querySelectorAll('input[name="kanjiMode"]').forEach(function (radio) {
+  radio.addEventListener('change', hideResults);
+});
 updateCommonCount();
+updateUnitAvailability();
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f3abeae1cbe046dd98354bfd9ea2f51e"}'></script><!-- End Cloudflare Web Analytics -->
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f3abeae1cbe046dd98354bfd9ea2f51e"}'></script>
 </body>
 </html>
