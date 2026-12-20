@@ -254,13 +254,15 @@
   .fixed-remove:active { transform: scale(.9); }
   .fixed-remove:hover { color: var(--red); border-color: var(--red); }
   .promo-link {
-    display: block; margin: 22px 4px 8px; padding: 18px 20px;
+    display: none; margin: 22px 4px 8px; padding: 18px 20px;
     border: 3px dashed var(--pink); border-radius: 24px;
     background: linear-gradient(135deg, var(--yamabuki-soft), var(--pink-pale));
     color: var(--ink); text-decoration: none; text-align: center;
     box-shadow: 0 5px 0 rgba(242, 82, 125, .25);
     transition: transform .15s ease, box-shadow .15s ease;
   }
+  .promo-link.show { display: block; animation: pop .3s ease-out; }
+  .promo-label { display: inline-block; margin-bottom: 8px; padding: 3px 12px; border-radius: 999px; background: var(--card); color: var(--pink-deep); font-size: .8em; font-weight: 800; }
   .promo-link:hover, .promo-link:focus-visible { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(242, 82, 125, .25); }
   .promo-link:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(242, 82, 125, .25); }
   .promo-title { display: block; font-size: 1.18em; font-weight: 800; }
@@ -558,10 +560,11 @@
     </div>
   </div>
 </div>
-<a class="promo-link" href="https://mi2t-apps.github.io/shopping-checklist/" target="_blank" rel="noopener noreferrer">
+<a class="promo-link" id="shoppingPromo" href="https://mi2t-apps.github.io/shopping-checklist/" target="_blank" rel="noopener noreferrer">
+  <span class="promo-label">こちらは別のアプリです</span>
   <span class="promo-title">🛒 全部そろった！おかいものチェックリスト</span>
-  <span class="promo-text">買うものをチェックして、全部そろったら演出でお知らせ♪<br>おかいものの忘れものを、かわいく防ごう</span>
-  <span class="promo-action">見てみる ↗</span>
+  <span class="promo-text">割り勘が終わったら、おかいものもチェックしてみない？<br>買うものをチェックして、全部そろったら演出でお知らせ♪</span>
+  <span class="promo-action">別のアプリを見てみる ↗</span>
 </a>
 <p style="text-align:center;color:var(--sub);font-size:.78rem;font-weight:700;line-height:1.7;margin:18px 8px 4px;">入力した金額や名前は外部に送信されません。ページの利用状況を知るため、アクセス数だけを数えています。</p>
 </div>
@@ -899,6 +902,7 @@ function renderResults(people, total) {
   document.getElementById('resultsDetail').innerHTML = detailHtml + warningBox + checkHtml;
   var results = document.getElementById('results');
   results.style.display = 'block';
+  document.getElementById('shoppingPromo').classList.add('show');
   results.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -916,6 +920,7 @@ function resetAll() {
   document.querySelector('input[name="unit"][value="100"]').checked = true;
   document.querySelector('input[name="kanjiMode"][value="less"]').checked = true;
   document.getElementById('results').style.display = 'none';
+  document.getElementById('shoppingPromo').classList.remove('show');
   clearError();
   updateCommonCount();
 }
