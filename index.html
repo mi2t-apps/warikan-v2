@@ -253,6 +253,20 @@
   }
   .fixed-remove:active { transform: scale(.9); }
   .fixed-remove:hover { color: var(--red); border-color: var(--red); }
+  @media (max-width: 560px) {
+    .fixed-row {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) 40px;
+      grid-template-areas:
+        "coin name remove"
+        "coin amount amount";
+      align-items: center;
+    }
+    .fixed-coin { grid-area: coin; align-self: start; margin-top: 7px; }
+    .fixed-name { grid-area: name; width: 100%; }
+    .fixed-amount-wrap { grid-area: amount; width: 100%; }
+    .fixed-remove { grid-area: remove; }
+  }
   .btn-add-fixed {
     width: 100%; margin-top: 12px; min-height: 52px;
     border: 2px dashed var(--purple); border-radius: 16px;
