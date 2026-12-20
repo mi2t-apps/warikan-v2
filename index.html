@@ -253,6 +253,19 @@
   }
   .fixed-remove:active { transform: scale(.9); }
   .fixed-remove:hover { color: var(--red); border-color: var(--red); }
+  .promo-link {
+    display: block; margin: 22px 4px 8px; padding: 18px 20px;
+    border: 3px dashed var(--pink); border-radius: 24px;
+    background: linear-gradient(135deg, var(--yamabuki-soft), var(--pink-pale));
+    color: var(--ink); text-decoration: none; text-align: center;
+    box-shadow: 0 5px 0 rgba(242, 82, 125, .25);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .promo-link:hover, .promo-link:focus-visible { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(242, 82, 125, .25); }
+  .promo-link:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(242, 82, 125, .25); }
+  .promo-title { display: block; font-size: 1.18em; font-weight: 800; }
+  .promo-text { display: block; margin-top: 6px; font-size: .92em; font-weight: 700; line-height: 1.7; }
+  .promo-action { display: inline-block; margin-top: 10px; padding: 6px 16px; border-radius: 999px; background: var(--pink-deep); color: #fff; font-weight: 800; }
   @media (max-width: 560px) {
     .fixed-row {
       display: grid;
@@ -545,6 +558,11 @@
     </div>
   </div>
 </div>
+<a class="promo-link" href="https://mi2t-apps.github.io/shopping-checklist/" target="_blank" rel="noopener noreferrer">
+  <span class="promo-title">🛒 全部そろった！おかいものチェックリスト</span>
+  <span class="promo-text">買うものをチェックして、全部そろったら演出でお知らせ♪<br>おかいものの忘れものを、かわいく防ごう</span>
+  <span class="promo-action">見てみる ↗</span>
+</a>
 <p style="text-align:center;color:var(--sub);font-size:.78rem;font-weight:700;line-height:1.7;margin:18px 8px 4px;">入力した金額や名前は外部に送信されません。ページの利用状況を知るため、アクセス数だけを数えています。</p>
 </div>
 
