@@ -5,6 +5,10 @@ var AMOUNT_EXAMPLES = ['10,000', '5,000', '1,000', '3,000'];
 var MAX_AMOUNT_DIGITS = 11;
 var MAX_TOTAL_PEOPLE = 99;
 var preferredUnit = 100;
+/* ページ内の版。assets/version.json と同じ値にそろえて、公開のたびに両方上げる。 */
+var APP_VERSION = '2026.12.25.2';
+/* 詳しい部分が開いているか。初期値は閉じたシンプル画面。 */
+var detailOpen = false;
 
 function normalizeDigits(value) {
   return String(value == null ? '' : value)
@@ -125,6 +129,12 @@ function validatePeopleValue(id, proposed) {
     if (num < 1) return { ok: false, message: '全体の人数は1人以上です' };
     if (num > MAX_TOTAL_PEOPLE) return { ok: false, message: '全体の人数は' + MAX_TOTAL_PEOPLE + '人までです' };
     if (num < others) {
+      if (!detailOpen) {
+        var lessNow = getInt('less');
+        return { ok: false, message: lessNow > 0
+          ? '少なめでOKな人が' + lessNow + '人います。全体を' + num + '人にする前に、少なめの人数を減らしてください'
+          : '全体の人数を増やしてください' };
+      }
       return { ok: false, message: '内訳の合計が' + others + '人います。全体を' + num + '人にする前に、幹事・多め・少なめ・固定額の人数を減らしてください' };
     }
     return { ok: true };
@@ -135,6 +145,11 @@ function validatePeopleValue(id, proposed) {
   var limit = totalEntered && totalPeople > 0 ? totalPeople : MAX_TOTAL_PEOPLE;
   var newOthers = others - getInt(id) + num;
   if (newOthers > limit) {
+    if (!detailOpen && id === 'less') {
+      return { ok: false, message: totalEntered
+        ? '少なめでOKな人は、全体の人数（' + limit + '人）より少なくしてください。全体を増やすか、少なめの人数を減らしてください'
+        : '少なめでOKな人は' + (MAX_TOTAL_PEOPLE - 1) + '人までです' };
+    }
     return { ok: false, message: totalEntered
       ? '全体の人数（' + limit + '人）を超えてしまいます。全体を増やすか、ほかの人数を減らしてください'
       : '内訳の合計は' + MAX_TOTAL_PEOPLE + '人までです（全体の人数の上限）' };
@@ -258,6 +273,7 @@ function addFixedRow(preset) {
   });
   row.querySelector('.fixed-name').addEventListener('input', function () {
     hideResults();
+    refreshDetailState();
   });
   row.querySelector('.fixed-remove').addEventListener('click', function () {
     row.remove();
@@ -289,8 +305,8 @@ function getCounts() {
   var over = totalPeopleEntered ? Math.max(0, others - totalPeople) : 0;
   var limitMessage = '';
   if (totalPeople > MAX_TOTAL_PEOPLE) limitMessage = '全体の人数は' + MAX_TOTAL_PEOPLE + '人までだよ（いま' + totalPeople + '人）';
-  else if (kanji < 1) limitMessage = '幹事は1人以上必要だよ（丸め調整枠だよ）';
-  else if (others > MAX_TOTAL_PEOPLE) limitMessage = '内訳の合計は' + MAX_TOTAL_PEOPLE + '人までだよ（いま' + others + '人）';
+  else if (detailOpen && kanji < 1) limitMessage = '幹事は1人以上必要だよ（丸め調整枠だよ）';
+  else if (detailOpen && others > MAX_TOTAL_PEOPLE) limitMessage = '内訳の合計は' + MAX_TOTAL_PEOPLE + '人までだよ（いま' + others + '人）';
   return {
     totalPeopleEntered: totalPeopleEntered,
     totalPeople: totalPeople, kanji: kanji, more: more, less: less,
@@ -343,6 +359,54 @@ function updateCommonCount() {
   } else {
     summary.className = 'fixed-summary show';
     summary.innerHTML = '固定額の合計 <span class="sum">' + c.fixedSum.toLocaleString() + '円</span>';
+  }
+  refreshDetailState();
+}
+
+/* ---- シンプル画面と詳しい部分の開閉 ----
+   詳しい値が初期値と違う間は閉じられず、ボタンは同じ場所で
+   押せない見出し「くわしい分け方」になる。全部初期値に戻れば閉じられる。
+   丸め単位は「選んだ単位（preferredUnit）」で判定するので、合計が小さくて
+   自動で寄っただけでは詳しい入力にならない。 */
+function isDetailUsedLive() {
+  if (getInt('kanji') !== 1) return true;
+  if (getInt('more') > 0) return true;
+  if (Math.abs(parseFloat(document.getElementById('moreRatio').value) - 1.5) > 0.001) return true;
+  if (getFixedRows().length > 0) return true;
+  if (preferredUnit !== 100) return true;
+  var mode = document.querySelector('input[name="kanjiMode"]:checked');
+  if (mode && mode.value !== 'less') return true;
+  return false;
+}
+
+function refreshDetailState() {
+  var section = document.getElementById('detailSection');
+  var toggle = document.getElementById('detailToggle');
+  var heading = document.getElementById('detailHeading');
+  if (!section || !toggle || !heading) return;
+  var used = isDetailUsedLive();
+  if (used) detailOpen = true;
+  section.hidden = !detailOpen;
+  section.inert = !detailOpen;
+  var locked = detailOpen && used;
+  toggle.hidden = locked;
+  heading.hidden = !locked;
+  toggle.setAttribute('aria-expanded', detailOpen ? 'true' : 'false');
+  document.getElementById('detailToggleLabel').textContent = detailOpen ? 'とじる' : '分け方をさらに調整する';
+  document.getElementById('detailChevron').textContent = detailOpen ? '▴' : '▾';
+}
+
+function toggleDetail() {
+  if (isDetailUsedLive()) return;
+  detailOpen = !detailOpen;
+  refreshDetailState();
+  if (detailOpen) {
+    var toggle = document.getElementById('detailToggle');
+    var rect = toggle.getBoundingClientRect();
+    if (rect.top > window.innerHeight * 0.45) {
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      toggle.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }
   }
 }
 
@@ -417,8 +481,12 @@ function calculate() {
     return;
   }
   if (c.kanji < 1) {
-    showError('幹事は1人以上必要です（丸め調整枠です）');
-    document.getElementById('kanji').focus();
+    if (detailOpen) {
+      showError('幹事は1人以上必要です（丸め調整枠です）');
+      document.getElementById('kanji').focus();
+    } else {
+      showError('人数を見直してください');
+    }
     return;
   }
   if (c.limitMessage) { showError(c.limitMessage.replace('だよ', 'です')); return; }
@@ -435,7 +503,9 @@ function calculate() {
   }
   if (c.fixedSum > total) { showError('固定額の合計がお会計を超えています'); return; }
   if (c.over > 0) {
-    showError('全体の人数（' + c.totalPeople + '人）より、内訳の合計（' + c.others + '人）が多くなっています。人数を見直してください');
+    showError(detailOpen
+      ? '全体の人数（' + c.totalPeople + '人）より、内訳の合計（' + c.others + '人）が多くなっています。人数を見直してください'
+      : '少なめでOKな人は、全体の人数（' + c.totalPeople + '人）より少なくしてください。全体を増やすか、少なめの人数を減らしてください');
     return;
   }
 
@@ -538,6 +608,7 @@ function resetAll() {
   document.getElementById('lessRatio').value = 0.5;
   document.getElementById('lessVal').textContent = '×0.5';
   preferredUnit = 100;
+  detailOpen = false;
   document.querySelector('input[name="unit"][value="100"]').checked = true;
   document.querySelector('input[name="kanjiMode"][value="less"]').checked = true;
   ['total', 'totalPeople', 'kanji', 'more', 'less'].forEach(function (id) {
@@ -610,17 +681,27 @@ attachAmountGuard(document.getElementById('total'), function () {
   attachPeopleGuard(document.getElementById(id));
 });
 ['moreRatio', 'lessRatio'].forEach(function (id) {
-  document.getElementById(id).addEventListener('input', hideResults);
+  document.getElementById(id).addEventListener('input', function () {
+    hideResults();
+    refreshDetailState();
+  });
 });
 document.querySelectorAll('input[name="unit"]').forEach(function (radio) {
   radio.addEventListener('change', function () {
     if (!radio.disabled) preferredUnit = parseInt(radio.value, 10);
     hideResults();
+    refreshDetailState();
   });
 });
 document.querySelectorAll('input[name="kanjiMode"]').forEach(function (radio) {
-  radio.addEventListener('change', hideResults);
+  radio.addEventListener('change', function () {
+    hideResults();
+    refreshDetailState();
+  });
 });
+document.getElementById('detailToggle').addEventListener('click', toggleDetail);
+
+/* 色合いの切り替えは assets/theme.js が独立して担当する。 */
 
 /* ---- QRコード（結果QRとアプリQR） ---- */
 var currentResultHash = '';
@@ -690,6 +771,7 @@ function renderResultQr(state) {
 /* QRから読み取った計算条件を画面へ入れて、同じ結果を表示する。
    固定額の人の名前はA、B…の代替文字列になる。 */
 function applyState(state) {
+  detailOpen = false;
   function setField(id, value) {
     var input = document.getElementById(id);
     input.value = value;
@@ -704,17 +786,30 @@ function applyState(state) {
   document.getElementById('moreVal').textContent = '×' + state.moreRatio.toFixed(1);
   document.getElementById('lessRatio').value = state.lessRatio;
   document.getElementById('lessVal').textContent = '×' + state.lessRatio.toFixed(1);
-  preferredUnit = state.unit;
+  /* 合計が小さくて自動で10円ごとに寄っただけなら、選んだ単位は100円のまま */
+  preferredUnit = WarikanCalc.isAutoForcedUnit(state.total, state.unit) ? 100 : state.unit;
   document.querySelector('input[name="unit"][value="' + state.unit + '"]').checked = true;
   document.querySelector('input[name="kanjiMode"][value="' + state.kanjiMode + '"]').checked = true;
   document.getElementById('fixedRows').innerHTML = '';
+  refreshDetailState();
   state.fixedAmounts.forEach(function (amount, idx) {
     addFixedRow({ name: WarikanCalc.fixedLabel(idx), amount: amount });
   });
   clearError();
   updateCommonCount();
   updateUnitAvailability();
+  refreshDetailState();
   calculate();
+  /* 受け取った側は結果の場所から見せる */
+  if (window.requestAnimationFrame) {
+    requestAnimationFrame(function () {
+      var results = document.getElementById('results');
+      if (results && results.style.display !== 'none') {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        results.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+  }
 }
 
 function restoreFromHash() {
@@ -748,12 +843,115 @@ document.getElementById('appQrBackdrop').addEventListener('click', function (e) 
   if (e.target === this) closeAppQr();
 });
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape' && document.getElementById('appQrBackdrop').classList.contains('show')) {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('updateConfirmBackdrop').classList.contains('show')) {
+    closeUpdateConfirm();
+  } else if (document.getElementById('appQrBackdrop').classList.contains('show')) {
     closeAppQr();
   }
 });
 window.addEventListener('hashchange', restoreFromHash);
 
+/* ---- 新しいバージョンがあります ----
+   起動時に assets/version.json を見て、ページ内の版と違えばトップに小さく知らせる。
+   ×でそのときだけ閉じられる（次に開いたときは、また知らせる）。
+   切り替える前に、デフォルトから変えた入力が消える場合は確認する。
+   ただしQRの結果をそのまま開いている場合は、再読み込みしても結果が
+   復元されるので確認しない（固定額の人の名前がある場合を除く。名前は
+   QRに入っていないため、A、B…に置き換わってしまう）。
+   詳しい部分を開いただけ・合計が小さくて丸め単位が自動で寄っただけ・
+   色合いの選択は、入力の変更には数えない。 */
+function showUpdateNotice() {
+  var notice = document.getElementById('updateNotice');
+  if (notice) notice.hidden = false;
+}
+function checkForUpdate() {
+  if (!window.fetch) return;
+  fetch('assets/version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (data) {
+      if (data && data.version && data.version !== APP_VERSION) showUpdateNotice();
+    })
+    .catch(function () {});
+}
+
+/* デフォルトから変えた入力があるか */
+function isInputDirty() {
+  if (cleanupNumber(document.getElementById('total').value) > 0) return true;
+  if (document.getElementById('totalPeople').value.trim() !== '') return true;
+  if (getInt('less') > 0) return true;
+  if (Math.abs(parseFloat(document.getElementById('lessRatio').value) - 0.5) > 0.001) return true;
+  if (getInt('kanji') !== 1) return true;
+  if (getInt('more') > 0) return true;
+  if (Math.abs(parseFloat(document.getElementById('moreRatio').value) - 1.5) > 0.001) return true;
+  if (getFixedRows().length > 0) return true;
+  if (preferredUnit !== 100) return true;
+  var mode = document.querySelector('input[name="kanjiMode"]:checked');
+  if (mode && mode.value !== 'less') return true;
+  return false;
+}
+
+/* いまの入力が、アドレスの#にあるQRの結果とぴったり同じか。
+   同じなら再読み込みしても復元される。固定額の人の名前がA、B…以外なら、
+   名前が消えるので「同じ」にはしない。 */
+function inputsMatchHash() {
+  if (!location.hash || location.hash.indexOf('#r=') !== 0) return false;
+  var state = WarikanCalc.decodeResultHash(location.hash);
+  if (!state) return false;
+  if (cleanupNumber(document.getElementById('total').value) !== state.total) return false;
+  if (getInt('totalPeople') !== state.totalPeople) return false;
+  if (getInt('kanji') !== state.kanji) return false;
+  if (getInt('more') !== state.more) return false;
+  if (getInt('less') !== state.less) return false;
+  if (Math.round(parseFloat(document.getElementById('moreRatio').value) * 10) !== Math.round(state.moreRatio * 10)) return false;
+  if (Math.round(parseFloat(document.getElementById('lessRatio').value) * 10) !== Math.round(state.lessRatio * 10)) return false;
+  var unit = document.querySelector('input[name="unit"]:checked');
+  if (!unit || parseInt(unit.value, 10) !== state.unit) return false;
+  /* 合計が小さくて自動で寄った単位なら、選んだ単位は100円のままが復元時の姿 */
+  var expectedPreferred = WarikanCalc.isAutoForcedUnit(state.total, state.unit) ? 100 : state.unit;
+  if (preferredUnit !== expectedPreferred) return false;
+  var mode = document.querySelector('input[name="kanjiMode"]:checked');
+  if (!mode || mode.value !== state.kanjiMode) return false;
+  var rows = getFixedRows();
+  if (rows.length !== state.fixedAmounts.length) return false;
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].amount !== state.fixedAmounts[i]) return false;
+    if (rows[i].name !== '' && rows[i].name !== WarikanCalc.fixedLabel(i)) return false;
+  }
+  return true;
+}
+
+function needsUpdateConfirm() {
+  if (!isInputDirty()) return false;
+  if (inputsMatchHash()) return false;
+  return true;
+}
+
+function openUpdateConfirm() {
+  document.getElementById('updateConfirmBackdrop').classList.add('show');
+  document.getElementById('updateConfirmCancel').focus();
+}
+function closeUpdateConfirm() {
+  document.getElementById('updateConfirmBackdrop').classList.remove('show');
+  var main = document.getElementById('updateNoticeMain');
+  if (main && !document.getElementById('updateNotice').hidden) main.focus();
+}
+document.getElementById('updateNoticeMain').addEventListener('click', function () {
+  if (needsUpdateConfirm()) openUpdateConfirm();
+  else location.reload();
+});
+document.getElementById('updateNoticeClose').addEventListener('click', function () {
+  document.getElementById('updateNotice').hidden = true;
+});
+document.getElementById('updateConfirmCancel').addEventListener('click', closeUpdateConfirm);
+document.getElementById('updateConfirmOk').addEventListener('click', function () {
+  location.reload();
+});
+document.getElementById('updateConfirmBackdrop').addEventListener('click', function (e) {
+  if (e.target === this) closeUpdateConfirm();
+});
 updateCommonCount();
 updateUnitAvailability();
+refreshDetailState();
+checkForUpdate();
 restoreFromHash();

@@ -76,4 +76,40 @@ for (var t = 0; t < 500; t++) {
           unit: [10, 100, 500, 1000][rnd(4)], kanjiMode: rnd(2) ? 'more' : 'less' });
 }
 
+
+/* 詳しい機能を使ったかの判定（QRの開閉は条件から推測する。形式は変えない） */
+function detailState(overrides) {
+  var base = { total: 59980, totalPeople: 10, kanji: 1, more: 0, moreRatio: 1.5,
+               less: 2, lessRatio: 0.5, unit: 100, kanjiMode: 'less', fixedAmounts: [] };
+  Object.keys(overrides || {}).forEach(function (k) { base[k] = overrides[k]; });
+  return base;
+}
+assert.strictEqual(WarikanCalc.usesDetail(detailState()), false, '初期値のままならシンプル');
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ less: 0, lessRatio: 0.3 })), false,
+  '少なめ人数・比率はシンプル画面の入力なので詳しい扱いにしない');
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ kanji: 2 })), true, '幹事2人');
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ more: 1 })), true, '多め1人');
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ more: 0, moreRatio: 2.0 })), true,
+  '多め0人でも比率だけ変えたら詳しい入力');
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ fixedAmounts: [1000] })), true, '固定額あり');
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ kanjiMode: 'more' })), true, '幹事が多め');
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ unit: 500 })), true, '選んだ500円ごと');
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ unit: 10 })), true,
+  '合計が大きいのに10円ごとは選んだもの');
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ total: 80, unit: 10 })), false,
+  '合計80円で10円ごとは自動で寄っただけ');
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ total: 99, unit: 10 })), false);
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ total: 100, unit: 10 })), true,
+  '合計100円なら100円ごとが選べたはず');
+assert.strictEqual(WarikanCalc.usesDetail(detailState({ total: 80, unit: 10, kanjiMode: 'more' })), true,
+  '自動単位でもほかが初期値と違えば詳しい');
+assert.strictEqual(WarikanCalc.isAutoForcedUnit(80, 10), true);
+assert.strictEqual(WarikanCalc.isAutoForcedUnit(80, 100), false);
+/* 判定はQR往復後も同じ（開閉状態はQRに入っていない） */
+[detailState(), detailState({ moreRatio: 2.0 }), detailState({ total: 80, unit: 10 })].forEach(function (st) {
+  var round = WarikanCalc.decodeResultHash(WarikanCalc.encodeResultHash(st));
+  assert.deepStrictEqual(round, st);
+  assert.strictEqual(WarikanCalc.usesDetail(round), WarikanCalc.usesDetail(st));
+});
+
 console.log('calculation.test.js: all tests passed');

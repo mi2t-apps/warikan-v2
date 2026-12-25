@@ -240,13 +240,36 @@ var WarikanCalc = (function () {
     };
   }
 
+  /* 合計が小さいために丸め単位が自動で10円ごとへ寄っただけか。
+     この場合はユーザーが選んだわけではないので、詳しい入力とはみなさない。 */
+  function isAutoForcedUnit(total, unit) {
+    return unit === 10 && total < 100;
+  }
+
+  /* 計算条件から「詳しい機能を使ったか」を判定する（QRには開閉状態を入れない）。
+     幹事1人・多め0人・多め比率×1.5・固定額なし・丸め100円ごと・幹事が少なめ が初期値。
+     多め0人でも比率だけ変えていれば使ったことになる。
+     丸め単位は、合計が小さくて自動で寄っただけなら使ったことにならない。 */
+  function usesDetail(state) {
+    if (!state) return false;
+    if (state.kanji !== 1) return true;
+    if (state.more > 0) return true;
+    if (Math.abs(state.moreRatio - 1.5) > 0.001) return true;
+    if (state.fixedAmounts && state.fixedAmounts.length > 0) return true;
+    if (state.kanjiMode !== 'less') return true;
+    if (state.unit !== 100 && !isAutoForcedUnit(state.total, state.unit)) return true;
+    return false;
+  }
+
   return {
     APP_URL: APP_URL,
     MAX_QR_MODULES: MAX_QR_MODULES,
     calculateAllocation: calculateAllocation,
     fixedLabel: fixedLabel,
     encodeResultHash: encodeResultHash,
-    decodeResultHash: decodeResultHash
+    decodeResultHash: decodeResultHash,
+    isAutoForcedUnit: isAutoForcedUnit,
+    usesDetail: usesDetail
   };
 })();
 

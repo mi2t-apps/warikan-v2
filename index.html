@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
+<body data-warikan-theme="auto">
 
 <div class="container">
 <header>
@@ -24,7 +24,13 @@
   </button>
   <h1><span class="coin" aria-hidden="true">¥</span>割り勘電卓<span class="coin pink" aria-hidden="true">¥</span></h1>
   <p>みんなでぴったり、気持ちよく。</p>
+  <div class="theme-switch" role="group" aria-label="画面の色合い">
+    <button type="button" class="theme-btn is-selected" data-theme-choice="auto" aria-pressed="true">自動</button>
+    <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">明るい</button>
+    <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">ダーク</button>
+  </div>
 </header>
+<script src="assets/theme.js"></script>
 
 <div class="card">
   <section class="step">
@@ -37,7 +43,7 @@
   </section>
 
   <section class="step">
-    <div class="step-head"><span class="step-badge">2</span><h2>何人で分ける？</h2><span class="hint limit-hint">全体は99人まで<br>幹事は1人以上</span></div>
+    <div class="step-head"><span class="step-badge">2</span><h2>何人で分ける？</h2><span class="hint limit-hint">全体は99人まで</span></div>
 
     <div class="role-row">
       <span class="role-name">全体で<span class="required-tag">必須</span></span>
@@ -50,6 +56,28 @@
       <span class="unit-person">人</span>
     </div>
 
+    <div class="role-row">
+      <span class="dot less" aria-hidden="true"></span>
+      <span class="role-name">少なめでOKな人</span>
+      <span class="spacer"></span>
+      <span class="stepper">
+        <button type="button" class="step-btn" data-target="less" data-delta="-1" aria-label="少なめでOKな人を1人減らす">−</button>
+        <input id="less" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" max="99" value="" placeholder="0" aria-label="少なめでOKな人の人数">
+        <button type="button" class="step-btn" data-target="less" data-delta="1" aria-label="少なめでOKな人を1人増やす">＋</button>
+      </span>
+      <span class="unit-person">人</span>
+    </div>
+    <div class="slider-row dim" id="lessSliderRow">
+      <span class="slider-label">標準の</span>
+      <input id="lessRatio" type="range" min="0.1" max="1" step="0.1" value="0.5" aria-label="少なめでOKな人の比率（標準の何倍か）"
+            oninput="document.getElementById('lessVal').textContent='×'+Number(this.value).toFixed(1)">
+      <span id="lessVal" class="ratio-badge less">×0.5</span>
+    </div>
+
+    <button type="button" class="detail-toggle" id="detailToggle" aria-expanded="false" aria-controls="detailSection"><span id="detailToggleLabel">分け方をさらに調整する</span><span class="detail-chevron" id="detailChevron" aria-hidden="true">▾</span></button>
+    <h3 class="detail-toggle locked" id="detailHeading" hidden>くわしい分け方</h3>
+
+    <div class="detail-section" id="detailSection" hidden inert>
     <div class="role-row">
       <span class="dot kanji" aria-hidden="true"></span>
       <span class="role-name">幹事<span class="required-tag">1人以上</span><span class="role-note">丸め調整枠：端数はここで調整</span></span>
@@ -80,24 +108,6 @@
       <span id="moreVal" class="ratio-badge more">×1.5</span>
     </div>
 
-    <div class="role-row">
-      <span class="dot less" aria-hidden="true"></span>
-      <span class="role-name">少なめでOKな人</span>
-      <span class="spacer"></span>
-      <span class="stepper">
-        <button type="button" class="step-btn" data-target="less" data-delta="-1" aria-label="少なめでOKな人を1人減らす">−</button>
-        <input id="less" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" max="99" value="" placeholder="0" aria-label="少なめでOKな人の人数">
-        <button type="button" class="step-btn" data-target="less" data-delta="1" aria-label="少なめでOKな人を1人増やす">＋</button>
-      </span>
-      <span class="unit-person">人</span>
-    </div>
-    <div class="slider-row dim" id="lessSliderRow">
-      <span class="slider-label">標準の</span>
-      <input id="lessRatio" type="range" min="0.1" max="1" step="0.1" value="0.5" aria-label="少なめでOKな人の比率（標準の何倍か）"
-            oninput="document.getElementById('lessVal').textContent='×'+Number(this.value).toFixed(1)">
-      <span id="lessVal" class="ratio-badge less">×0.5</span>
-    </div>
-
     <div class="fixed-box">
       <div class="fixed-head">
         <span class="dot fixed" aria-hidden="true"></span>
@@ -119,8 +129,6 @@
     </div>
 
     <div class="count-equation" id="countEquation"></div>
-  </section>
-
   <section class="step">
     <div class="step-head"><span class="step-badge">3</span><h2>金額のまるめ方</h2><span class="hint">幹事と固定額の人以外</span></div>
     <div class="pill-label">いくら単位でまるめる？</div>
@@ -137,6 +145,9 @@
       <label class="pill"><input type="radio" name="kanjiMode" value="more">幹事が多め</label>
     </div>
   </section>
+    </div>
+  </section>
+
 </div>
 
 <div class="card">
@@ -150,18 +161,18 @@
   <div id="results" style="display:none;">
     <div class="result-section">
       <div class="result-head">
-        <span class="result-title">サマリー（集計用）</span>
-        <button type="button" class="btn-select" onclick="copyResult('summary', this)">コピー</button>
-      </div>
-      <div id="resultsSummary" class="result-inner"></div>
-    </div>
-
-    <div class="result-section">
-      <div class="result-head">
         <span class="result-title">リスト（配布用）</span>
         <button type="button" class="btn-select" onclick="copyResult('detail', this)">コピー</button>
       </div>
       <div id="resultsDetail" class="result-inner"></div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-head">
+        <span class="result-title">サマリー（集計用）</span>
+        <button type="button" class="btn-select" onclick="copyResult('summary', this)">コピー</button>
+      </div>
+      <div id="resultsSummary" class="result-inner"></div>
     </div>
 
     <div class="result-section qr-section">
@@ -177,6 +188,12 @@
   </div>
 </div>
 
+
+<footer class="privacy-note">
+  金額や名前はこのページの中だけのものだよ。サーバーには送られず、アクセス数だけを数えています。結果QRコードには名前を入れず、固定額の人はA、B…になります。QRコードを見せた相手は、金額と人数などの計算条件から同じ結果を開けます。<br>
+  このページはGitHub Pagesで公開しています。
+</footer>
+
 <section class="promo-card" id="promoCard" aria-label="別のアプリの紹介" hidden>
   <span class="promo-badge">こちらは別のアプリです</span>
   <h2 class="promo-title">🛒 全部そろった！おかいものチェックリスト</h2>
@@ -185,10 +202,6 @@
   <p class="promo-note">割り勘電卓とは別のページが、新しいウィンドウで開きます</p>
 </section>
 
-<footer class="privacy-note">
-  金額や名前はこのページの中だけのものだよ。サーバーには送られません。結果QRコードには名前を入れず、固定額の人はA、B…になります。QRコードを見せた相手は、金額と人数などの計算条件から同じ結果を開けます。アクセス数だけを数えています。<br>
-  このページはGitHub Pagesで公開しています。
-</footer>
 </div>
 
 <div class="qr-modal-backdrop" id="appQrBackdrop">
@@ -200,6 +213,22 @@
     </div>
     <p class="app-url">https://mi2t-apps.github.io/warikan-v2/</p>
     <button type="button" class="btn-qr-close" id="btnAppQrClose">閉じる</button>
+  </div>
+</div>
+
+<div class="update-notice" id="updateNotice" hidden>
+  <button type="button" class="update-notice-main" id="updateNoticeMain">新しいバージョンがあります<span class="update-notice-sub">タップで切り替え</span></button>
+  <button type="button" class="update-notice-close" id="updateNoticeClose" aria-label="新しいバージョンの案内を閉じる">×</button>
+</div>
+
+<div class="confirm-modal-backdrop" id="updateConfirmBackdrop">
+  <div class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="updateConfirmTitle">
+    <h2 id="updateConfirmTitle">新しいバージョンがあります</h2>
+    <p class="confirm-text">入力した内容が消えてしまいます。<br>新しいバージョンに切り替えますか？</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn-confirm-cancel" id="updateConfirmCancel">そのままにする</button>
+      <button type="button" class="btn-confirm-ok" id="updateConfirmOk">切り替える</button>
+    </div>
   </div>
 </div>
 
